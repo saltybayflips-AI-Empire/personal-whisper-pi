@@ -19,3 +19,6 @@
 *.dll       binary
 *.pyd       binary
 *.so        binary
+
+# Linux scripts must stay LF
+*.sh        text eol=lf
