@@ -22,6 +22,7 @@ echo "== 3/5 Keyboard access for the hold-to-talk key =="
 if id -nG "$USER" | grep -qw input; then
   echo "already in the 'input' group"
 else
+  sudo groupadd -f input
   sudo usermod -aG input "$USER"
   NEED_RELOGIN=1
 fi

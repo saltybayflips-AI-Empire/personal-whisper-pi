@@ -10,7 +10,12 @@ import sys
 import threading
 import time
 from typing import Callable, Optional
-from pynput import keyboard
+try:
+    from pynput import keyboard
+except Exception as _pynput_err:  # Linux with no X display (pure Wayland)
+    # linux_hotkeys.EvdevHotkeyListener is used there instead.
+    keyboard = None
+    _PYNPUT_ERROR = _pynput_err
 
 
 # Windows message types for the low-level keyboard hook.
@@ -81,7 +86,7 @@ class HotkeyListener:
         self._copy_last_combo = _parse_combo(copy_last_combo)
         self._mods_down: set[str] = set()    # modifiers currently held (for combos)
         self._cancel_requested = False        # Esc pressed during a recording
-        self._listener: Optional[keyboard.Listener] = None
+        self._listener: "Optional[keyboard.Listener]" = None
         self._hotkey_active = False
         self._lock = threading.Lock()
         self._suppressed_until = 0  # timestamp: ignore events until this time
@@ -352,6 +357,11 @@ class HotkeyListener:
             print(f"[Hotkey] key-suppression filter active "
                   f"(modifier={self._modifier_name}, key={self._key_name})",
                   flush=True)
+        if keyboard is None:
+            raise RuntimeError(
+                "No way to read the hotkey: pynput needs an X display "
+                f"({_PYNPUT_ERROR}). On Wayland install evdev and join the "
+                "'input' group: sudo usermod -aG input $USER")
         self._listener = keyboard.Listener(**kwargs)
         self._listener.daemon = True
         self._listener.start()

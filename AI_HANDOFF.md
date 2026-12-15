@@ -36,6 +36,11 @@ Tested in an **arm64 Debian Bookworm container (QEMU emulation)**:
   routing for Wayland + X11 using fake tools, evdev hotkey state machine incl.
   Esc-cancel and Ctrl+Alt+V, Linux PID check, platform guard)
 - real transcription of a spoken test clip with `base.en` int8 on ARM CPU
+  (word-perfect)
+- **full end-to-end dictation** with a fake keyboard + fake mic
+  (`tests/e2e_fake_devices.py`): evdev Ctrl+Space hold → record → Whisper →
+  formatter → text handed to the typing step, word-perfect.
+  Two real bugs were found and fixed this way (app crashed with no X display).
 
 NOT tested (no real Pi, no display, no mic in the container):
 - the Qt window/tray on the Pi desktop (labwc Wayland). Tray icons on labwc
@@ -52,7 +57,9 @@ NOT tested (no real Pi, no display, no mic in the container):
    `QT_QPA_PLATFORM=xcb` (XWayland) in `personal-whisper.sh`.
 3. **Mic choice** — sounddevice uses the default input. List devices:
    `./venv/bin/python -c "import sounddevice as sd; print(sd.query_devices())"`.
-   USB mics at 44.1/48 kHz are fine (resampled); see `audio_capture.py`.
+   The stream opens at 16 kHz mono (`audio_capture.py`). Pi OS Bookworm's
+   PipeWire resamples for you; if you point it at a raw ALSA `hw:` device
+   that only does 44.1/48 kHz, open at the native rate and resample.
 4. **Hotkey leaks** — on Linux the held Ctrl+Space still reaches the app
    (no suppression). Switch to an unused key (`hotkey_key: "f9"`), or
    implement grab + uinput re-emit in `linux_hotkeys.py` if needed.
@@ -65,6 +72,7 @@ NOT tested (no real Pi, no display, no mic in the container):
 ```bash
 ./venv/bin/python -c "from personal_whisper.linux_desktop import doctor; print('\n'.join(doctor()))"
 ./venv/bin/python tests/test_linux.py
+QT_QPA_PLATFORM=offscreen ./venv/bin/python tests/e2e_fake_devices.py
 tail -50 ~/.personal_whisper/app.log
 ./venv/bin/python run.py      # foreground, shows errors
 ```

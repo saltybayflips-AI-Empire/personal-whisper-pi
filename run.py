@@ -41,7 +41,8 @@ def main():
         ("faster_whisper", "faster-whisper"),
         ("sounddevice", "sounddevice"),
         ("numpy", "numpy"),
-        ("pynput", "pynput"),
+        # Linux reads the hotkey with evdev (pynput needs an X display)
+        (("evdev", "evdev") if sys.platform.startswith("linux") else ("pynput", "pynput")),
         ("pyperclip", "pyperclip"),
     ]:
         try:
