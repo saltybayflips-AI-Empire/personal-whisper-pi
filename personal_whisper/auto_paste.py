@@ -440,3 +440,53 @@ if _IS_LINUX:
                     _ld.copy_to_clipboard(old)
             except Exception:
                 pass
+
+
+# ══════════════════════════════════════════════════════════════════════
+# macOS — replaces the Win32 versions above. Clipboard (pbcopy) + Cmd+V,
+# then the old clipboard is put back. Needs Accessibility permission for
+# Cmd+V; without it the text is still left on the clipboard (Cmd+V by hand).
+# ══════════════════════════════════════════════════════════════════════
+if sys.platform == "darwin":
+    from personal_whisper import mac_desktop as _md
+
+    def get_focused_control_text(max_chars: int = 600) -> str:  # noqa: F811
+        return ""  # reading another app's text box needs extra permissions
+
+    def get_foreground_context() -> tuple:  # noqa: F811
+        return _md.get_foreground_context()
+
+    def get_foreground_hwnd() -> int:  # noqa: F811
+        return _md.get_foreground_context()[0]
+
+    def paste_text(text, target_hwnd: int = 0, clipboard_only: bool = False,  # noqa: F811
+                   app_name: str = ""):
+        if not text or not text.strip():
+            return
+        with _paste_lock:
+            old = _md.read_clipboard()
+            if not _md.copy_to_clipboard(text):
+                print("[Paste] pbcopy failed", flush=True)
+                return
+            if clipboard_only:
+                return
+            # Put the user back in the app they started dictating in.
+            if target_hwnd and target_hwnd != _OWN_PID:
+                cur = _md.get_foreground_context()[0]
+                if cur and cur != target_hwnd:
+                    _md.focus_app(target_hwnd)
+            elif target_hwnd == _OWN_PID:
+                print("[Paste] own window focused — left on clipboard", flush=True)
+                return
+            time.sleep(0.05)
+            if not _md.send_paste_keys():
+                print("[Paste] Cmd+V failed — text is on the clipboard; "
+                      "grant Accessibility to Personal Whisper", flush=True)
+                return
+            # Electron apps read the clipboard late; wait before restoring.
+            time.sleep(_RESTORE_DELAY_ELECTRON_SEC)
+            try:
+                if old and _md.read_clipboard() == text:
+                    _md.copy_to_clipboard(old)
+            except Exception:
+                pass

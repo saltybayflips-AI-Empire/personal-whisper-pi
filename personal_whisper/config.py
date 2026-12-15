@@ -128,6 +128,11 @@ def _gpu_aware_default_model() -> str:
     without risking slow large-on-CPU transcription.
     """
     import platform as _pf
+    import sys as _sys
+    if _sys.platform == "darwin":
+        # No CUDA on a Mac. Apple Silicon is quick enough for small.en;
+        # Intel MacBook Airs (dual-core i5) do base.en in ~4 s per sentence.
+        return "small.en" if _pf.machine().lower() == "arm64" else "base.en"
     if _pf.machine().lower() in ("aarch64", "arm64", "armv7l"):
         # Raspberry Pi / ARM: CPU only. base.en is the best speed/accuracy
         # trade on a Pi 5 (~1-2 s for a short sentence). Pi 4: try tiny.en.

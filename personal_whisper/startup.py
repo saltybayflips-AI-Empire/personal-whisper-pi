@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 _LINUX = sys.platform.startswith("linux")
+_MAC = sys.platform == "darwin"
 
 
 def _linux_launcher():
@@ -45,6 +46,9 @@ def _get_paths():
 
 def is_in_startup():
     """Check if the startup shortcut exists."""
+    if _MAC:
+        from personal_whisper.mac_desktop import autostart_enabled
+        return autostart_enabled()
     if _LINUX:
         from personal_whisper.linux_desktop import autostart_enabled
         return autostart_enabled()
@@ -54,6 +58,9 @@ def is_in_startup():
 
 def add_to_startup():
     """Create a startup shortcut. Returns True on success."""
+    if _MAC:
+        from personal_whisper.mac_desktop import enable_autostart
+        return enable_autostart()
     if _LINUX:
         from personal_whisper.linux_desktop import enable_autostart
         return enable_autostart(_linux_launcher())
@@ -91,6 +98,9 @@ $shortcut.Save()
 
 def remove_from_startup():
     """Remove the startup shortcut."""
+    if _MAC:
+        from personal_whisper.mac_desktop import disable_autostart
+        return disable_autostart()
     if _LINUX:
         from personal_whisper.linux_desktop import disable_autostart
         return disable_autostart()

@@ -1,5 +1,12 @@
 # AI hand-off — adapting Personal Whisper to this machine
 
+> **macOS** (added 14 Dec 2026): see README_MAC.md. Mac code lives in
+> `personal_whisper/mac_desktop.py` (pbcopy, Cmd+V via pynput, NSWorkspace,
+> LaunchAgent, permission checks), a `darwin` block at the bottom of
+> `auto_paste.py`, and `darwin_intercept` in `hotkey_listener.py` (swallows
+> Ctrl+Space). Installer `install_mac.sh` (uv + Python 3.12, PyQt6 < 6.10
+> for Intel macOS 12). Tests: `tests/test_mac.py`, `tests/e2e_mac.py`.
+
 Written for an AI assistant (Claude, ChatGPT, etc.) helping the owner of a
 Raspberry Pi get this running. Read this first, then README_PI.md.
 

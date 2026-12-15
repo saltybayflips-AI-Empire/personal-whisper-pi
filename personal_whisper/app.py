@@ -702,6 +702,9 @@ class PersonalWhisperApp:
             if sys.platform.startswith("linux"):
                 from personal_whisper.linux_desktop import copy_to_clipboard
                 copy_to_clipboard(text)
+            elif sys.platform == "darwin":
+                from personal_whisper.mac_desktop import copy_to_clipboard
+                copy_to_clipboard(text)
             else:
                 import pyperclip
                 pyperclip.copy(text)
@@ -878,6 +881,17 @@ class PersonalWhisperApp:
         # Show settings on first run, or if not starting minimized
         if not self.config.get("start_minimized", False):
             self.settings_window.show()
+
+        # macOS: ask for Input Monitoring + Accessibility on first launch
+        # (the hotkey and Cmd+V silently do nothing without them).
+        if sys.platform == "darwin":
+            try:
+                from personal_whisper import mac_desktop
+                mac_desktop.request_permissions()
+                for line in mac_desktop.doctor():
+                    print(f"[mac] {line}", flush=True)
+            except Exception as e:
+                print(f"[mac] permission check failed: {e}", flush=True)
 
         # Load model in background
         self._load_model_async()

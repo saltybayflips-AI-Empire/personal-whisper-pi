@@ -85,8 +85,9 @@ def _show_gui_dialog(title: str, body: str) -> bool:
 def check_platform() -> None:
     """Exit cleanly with a helpful message on non-Windows platforms.
     No-op on Windows."""
-    if sys.platform.startswith("win") or sys.platform.startswith("linux"):
-        return  # Linux (incl. Raspberry Pi) supported since Dec 2026
+    if (sys.platform.startswith("win") or sys.platform.startswith("linux")
+            or sys.platform == "darwin"):
+        return  # Linux (incl. Raspberry Pi) + macOS supported since Dec 2026
 
     if sys.platform == "darwin":
         title = "Personal Whisper - macOS not supported (yet)"

@@ -126,12 +126,14 @@ class HotkeyListener:
 
     def _is_modifier(self, key) -> bool:
         """Check if the given key matches our configured modifier."""
+        # macOS reports the LEFT modifiers as plain Key.ctrl / Key.alt /
+        # Key.shift (not ctrl_l ...), so accept both spellings.
         if self._modifier_name.startswith("ctrl"):
-            return key in (keyboard.Key.ctrl_l, keyboard.Key.ctrl_r)
+            return key in (keyboard.Key.ctrl, keyboard.Key.ctrl_l, keyboard.Key.ctrl_r)
         elif self._modifier_name.startswith("alt"):
-            return key in (keyboard.Key.alt_l, keyboard.Key.alt_r)
+            return key in (keyboard.Key.alt, keyboard.Key.alt_l, keyboard.Key.alt_r)
         elif self._modifier_name.startswith("shift"):
-            return key in (keyboard.Key.shift_l, keyboard.Key.shift_r)
+            return key in (keyboard.Key.shift, keyboard.Key.shift_l, keyboard.Key.shift_r)
         return False
 
     def _is_target_key(self, key) -> bool:
@@ -357,6 +359,11 @@ class HotkeyListener:
             print(f"[Hotkey] key-suppression filter active "
                   f"(modifier={self._modifier_name}, key={self._key_name})",
                   flush=True)
+        if sys.platform == "darwin":
+            kwargs["darwin_intercept"] = self._darwin_intercept
+            print(f"[Hotkey] macOS key-suppression active "
+                  f"(modifier={self._modifier_name}, key={self._key_name})",
+                  flush=True)
         if keyboard is None:
             raise RuntimeError(
                 "No way to read the hotkey: pynput needs an X display "
@@ -365,6 +372,31 @@ class HotkeyListener:
         self._listener = keyboard.Listener(**kwargs)
         self._listener.daemon = True
         self._listener.start()
+
+    # macOS virtual key codes for the target keys we can swallow.
+    _MAC_KEYCODES = {"space": 49, "tab": 48, "enter": 36}
+    # CGEventFlags masks for the modifier.
+    _MAC_FLAGS = {"ctrl": 0x40000, "alt": 0x80000, "shift": 0x20000}
+
+    def _darwin_intercept(self, event_type, event):
+        """Swallow the target key (Space) while the modifier is held, so
+        Ctrl+Space doesn't also type a space / switch input source in the app
+        you're dictating into. Everything else passes through untouched."""
+        try:
+            import Quartz
+            code = self._MAC_KEYCODES.get(self._key_name)
+            mask = next((v for k, v in self._MAC_FLAGS.items()
+                         if self._modifier_name.startswith(k)), None)
+            if code is None or mask is None:
+                return event
+            if event_type in (Quartz.kCGEventKeyDown, Quartz.kCGEventKeyUp):
+                kc = Quartz.CGEventGetIntegerValueField(
+                    event, Quartz.kCGKeyboardEventKeycode)
+                if kc == code and (Quartz.CGEventGetFlags(event) & mask):
+                    return None
+        except Exception:
+            pass
+        return event
 
     def stop(self):
         """Stop the hotkey listener."""
