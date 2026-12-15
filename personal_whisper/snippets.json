@@ -1,0 +1,4 @@
+{
+    "_instructions": "Snippets / text expansion. Format: \"trigger phrase\": \"what it expands to\". Say the trigger while dictating and it's swapped for the expansion. Case-insensitive, whole-phrase, longest trigger wins. Reloads on every dictation (no restart). The example below is a starting point — replace it with your own (email, phone, links, signatures, canned replies). Leave just this _instructions line if you don't use snippets.",
+    "insert my email": "you@example.com"
+}

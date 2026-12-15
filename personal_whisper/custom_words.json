@@ -1,0 +1,12 @@
+{
+    "_instructions": "Add your own word replacements below. Format: \"heard word\": \"correct word\". Case-insensitive matching. Restart the app after editing. To MARK a word as a hallucination Whisper invents at the start of a dictation, give it an empty value -- it will be stripped from the start of any dictation it appears in.",
+    "clawed": "Claude",
+    "clawd": "Claude",
+    "claud": "Claude",
+    "clark time": "Claude Code",
+    "clark code": "Claude Code",
+    "raspberry pie": "Raspberry Pi",
+    "raspberry pi": "Raspberry Pi",
+    "get hub": "GitHub",
+    "git hub": "GitHub"
+}

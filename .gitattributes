@@ -1,0 +1,21 @@
+# Force CRLF for Windows batch + PowerShell scripts.
+*.bat       text eol=crlf
+*.cmd       text eol=crlf
+*.ps1       text eol=crlf
+
+*.py        text
+*.pyw       text
+*.md        text
+*.txt       text
+*.json      text
+
+# Binary assets — never normalize line endings or merge
+*.ico       binary
+*.png       binary
+*.jpg       binary
+*.gif       binary
+*.zip       binary
+*.exe       binary
+*.dll       binary
+*.pyd       binary
+*.so        binary

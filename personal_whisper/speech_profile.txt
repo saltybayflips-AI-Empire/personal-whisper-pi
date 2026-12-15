@@ -1,0 +1,7 @@
+I'm dictating on a Raspberry Pi running Linux. I talk about everyday tasks,
+messages, emails, notes and technical topics like Python, GitHub, Linux,
+Raspberry Pi, Obsidian, Claude and ChatGPT.
+
+(Edit this file: describe who you are and the names, brands and jargon you
+say often. Whisper reads it before every dictation so it spells them right.
+Keep it short - a few sentences.)

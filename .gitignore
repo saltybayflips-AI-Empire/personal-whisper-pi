@@ -1,0 +1,29 @@
+# Local virtualenv — each install creates its own
+venv/
+
+# Per-dictation runtime artifacts
+__pycache__/
+*.pyc
+*.pyo
+
+# Build outputs
+build/
+dist/
+*.spec
+
+# IDE / editor
+.idea/
+.vscode/
+.claude/
+
+# Windows / macOS metadata
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Self-test report regenerates on each build
+self_test_report.txt
+install_log.txt
+coach_report.md
+*.log

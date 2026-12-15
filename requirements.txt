@@ -1,0 +1,10 @@
+faster-whisper>=1.0.0
+PyQt6>=6.6.0
+sounddevice>=0.4.6
+numpy>=1.24.0
+pynput>=1.7.6
+pyperclip>=1.8.2
+pyautogui>=0.9.54
+# Needed by personal_whisper.llm_client for the optional AI cleanup pass
+# (talks HTTP to Ollama / Groq / OpenRouter / Custom endpoints).
+requests>=2.31.0
